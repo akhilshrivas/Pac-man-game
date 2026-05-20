@@ -37,6 +37,11 @@ export class Input {
     if (e.code === 'Space' || e.code === 'Enter') {
       this._pending.add('start');
       e.preventDefault();
+      return;
+    }
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      this._pending.add('pause');
+      e.preventDefault();
     }
   }
 
