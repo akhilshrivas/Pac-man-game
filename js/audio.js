@@ -10,6 +10,28 @@ export class SoundFX {
     this._ctx = null;
     this._enabled = true;
     this._chompToggle = false;
+
+    // Construct the AudioContext from the FIRST user-gesture event
+    // (keydown / pointerdown / touchstart). Some browsers - notably
+    // Safari and iOS - reject a context that wasn't constructed during
+    // a real user-gesture frame, so we cannot wait until the next rAF
+    // tick to call init(). The handler runs synchronously inside the
+    // gesture and removes itself afterwards.
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      const events = ['keydown', 'pointerdown', 'touchstart'];
+      const handler = () => {
+        this.init();
+        if (this._ctx && this._ctx.state === 'suspended') {
+          try { this._ctx.resume(); } catch (_e) { /* ignore */ }
+        }
+        for (const ev of events) {
+          try { window.removeEventListener(ev, handler); } catch (_e) { /* ignore */ }
+        }
+      };
+      for (const ev of events) {
+        try { window.addEventListener(ev, handler); } catch (_e) { /* ignore */ }
+      }
+    }
   }
 
   /**

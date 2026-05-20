@@ -25,6 +25,10 @@ const FRIGHTENED_FLASH_LEAD = 2.0; // last N seconds of frightened flash white
 const READY_RESPAWN_DURATION = 1.0;
 const DEATH_DURATION = 1.5;
 const POPUP_LIFE = 1.0;
+// Brief grace after entering GAME_OVER / WIN. Any 'start' press buffered
+// during DYING is drained during this window so the player actually sees
+// the result overlay before the restart can fire.
+const RESULT_GRACE_DURATION = 0.5;
 
 /**
  * @typedef {'READY'|'PLAYING'|'DYING'|'PAUSED'|'GAME_OVER'|'WIN'} GameState
@@ -74,6 +78,7 @@ export class Game {
     // Death + respawn.
     this._dyingT = 0;
     this._readyTimer = 0;
+    this._resultTimer = 0;
 
     /** @type {{x:number,y:number,text:string,t:number,life:number}[]} */
     this._popups = [];
@@ -187,7 +192,13 @@ export class Game {
 
       case 'WIN':
       case 'GAME_OVER':
-        if (this.input.isActionPressed('start')) {
+        if (this._resultTimer > 0) {
+          this._resultTimer -= dt;
+          if (this._resultTimer < 0) this._resultTimer = 0;
+          // Drain any 'start' press buffered during DYING so it cannot
+          // auto-consume into an immediate restart on this state.
+          this.input.isActionPressed('start');
+        } else if (this.input.isActionPressed('start')) {
           this.audio.init();
           this.audio.play('start');
           this._restart();
@@ -239,11 +250,18 @@ export class Game {
     }
 
     // Pac-Man vs ghost collision.
+    // If Pac-Man cleared the last pellet on this frame the board is
+    // already won, so a non-frightened collision must NOT trigger DYING
+    // (otherwise eating the last pellet on the same frame as touching a
+    // ghost loses a life - or hits GAME_OVER on a cleared board if it
+    // was the last life). Frightened ghosts can still be eaten so the
+    // player keeps the bonus points.
+    const boardCleared = this.maze.remainingPellets() === 0;
     for (const g of this.ghosts) {
       if (!this._collides(this.pacman, g)) continue;
       if (g.mode === 'FRIGHTENED') {
         this._eatGhost(g);
-      } else if (g.mode !== 'EATEN') {
+      } else if (g.mode !== 'EATEN' && !boardCleared) {
         this._enterDying();
         return;
       }
@@ -251,14 +269,22 @@ export class Game {
 
     // Win condition.
     if (this.maze.remainingPellets() === 0) {
-      this.state = 'WIN';
-      this._setOverlay('YOU WIN!\nPress SPACE to play again');
+      this._enterWin();
     }
+  }
+
+  _enterWin() {
+    this.state = 'WIN';
+    this._resultTimer = RESULT_GRACE_DURATION;
+    this._setOverlay('YOU WIN!\nPress SPACE to play again');
   }
 
   _enterDying() {
     this.state = 'DYING';
     this._dyingT = 0;
+    // Drain any buffered 'start' so a SPACE pressed during DYING does
+    // not auto-consume into the restart branch on the next state.
+    this.input.isActionPressed('start');
     this.audio.play('death');
   }
 
@@ -269,6 +295,7 @@ export class Game {
     this.lives -= 1;
     if (this.lives <= 0) {
       this.state = 'GAME_OVER';
+      this._resultTimer = RESULT_GRACE_DURATION;
       this._setOverlay('GAME OVER\nPress SPACE to restart');
       return;
     }
@@ -419,6 +446,7 @@ export class Game {
     this._popups = [];
     this._dyingT = 0;
     this._readyTimer = 0;
+    this._resultTimer = 0;
     this.state = 'READY';
     this._setOverlay('READY!\nPress SPACE to play');
   }

@@ -39,8 +39,9 @@ next tile center where the requested path is open, just like the arcade.
   lets Pac-Man eat them for escalating bonus points: **200, 400, 800,
   1600** for the first, second, third and fourth ghost eaten in a single
   power phase. The multiplier resets when the frightened phase ends.
-- An eaten ghost flashes white near the end of the frightened phase as a
-  warning, then becomes a pair of eyes that races back to the
+- A frightened ghost flashes white near the end of the frightened
+  phase as a warning that it is about to revert. When Pac-Man eats a
+  frightened ghost it becomes a pair of eyes that races back to the
   ghost-house and revives there.
 - Touching an unfrightened (red / pink / cyan / orange) ghost costs one
   life. The level resets and a brief "READY!" overlay shows before play

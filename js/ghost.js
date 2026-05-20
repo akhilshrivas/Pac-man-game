@@ -5,7 +5,19 @@
 // neighbour. EATEN ghosts target the ghost-house door at double speed
 // and switch back to the active global mode on arrival.
 
+// Centering tolerance for tile-aligned turn decisions. Scales with speed
+// so a fast ghost (notably EATEN at 180 px/s = 3 px/frame at 60Hz) still
+// gets at least one sample inside each tile satisfying `centered`. With
+// stride s the worst-case sample lands s/2 from any tile centre, so the
+// tolerance must be >= s/2 + epsilon to never miss a tile.
 const TURN_TOLERANCE = 1.2;
+const TOLERANCE_EPSILON = 0.1;
+
+/** Per-frame centering tolerance for a ghost moving at `speed` px/sec. */
+function tolerance(speed) {
+  // 60Hz -> stride = speed / 60 -> half-stride = speed / 120.
+  return Math.max(TURN_TOLERANCE, speed / 120 + TOLERANCE_EPSILON);
+}
 
 // Classic-style direction preference order used to break distance ties.
 const DIR_ORDER = [
@@ -73,17 +85,24 @@ export class Ghost {
 
   /**
    * Externally request a mode change. Direction is reversed when
-   * entering FRIGHTENED. EATEN ghosts ignore non-EATEN external
-   * requests; they self-transition on reaching the ghost-house door.
+   * entering (or re-entering) FRIGHTENED so a power pellet eaten while
+   * a ghost is already frightened still flips its direction. EATEN
+   * ghosts ignore non-EATEN external requests; they self-transition on
+   * reaching the ghost-house door.
    * @param {GhostMode} newMode
    */
   setMode(newMode) {
-    if (newMode === this.mode) return;
     if (this.mode === 'EATEN' && newMode !== 'EATEN') return;
     if (newMode === 'FRIGHTENED') {
+      // Reverse direction on every FRIGHTENED request - including when
+      // already FRIGHTENED - to match the arcade.
       this.dir = { x: -this.dir.x, y: -this.dir.y };
       this.frightenedFlash = false;
+      this.mode = 'FRIGHTENED';
+      this._lastTileKey = '';
+      return;
     }
+    if (newMode === this.mode) return;
     this.mode = newMode;
     // Force a fresh decision at the next tile centre.
     this._lastTileKey = '';
@@ -112,9 +131,10 @@ export class Ghost {
     const row = Math.floor(this.y / TS);
     const cx = col * TS + TS / 2;
     const cy = row * TS + TS / 2;
+    const tol = tolerance(this.speed);
     const centered =
-      Math.abs(this.x - cx) <= TURN_TOLERANCE &&
-      Math.abs(this.y - cy) <= TURN_TOLERANCE;
+      Math.abs(this.x - cx) <= tol &&
+      Math.abs(this.y - cy) <= tol;
 
     const tileKey = `${col},${row}`;
 
