@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #05050f;
+  color: #ffe1a8;
+  font-family: 'Courier New', Menlo, Consolas, monospace;
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 560px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hud .title {
+  color: #ffd84d;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 560px;
+  height: 620px;
+}
+
+canvas#game {
+  display: block;
+  background: #000;
+  image-rendering: pixelated;
+  border: 2px solid #1a2bff;
+  border-radius: 6px;
+  box-shadow: 0 0 24px rgba(58, 108, 255, 0.35);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-line;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #ffe1a8;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.controls {
+  font-size: 13px;
+  color: #9aa0c4;
+  letter-spacing: 1px;
+}
+
+.controls kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  background: #1a1a2e;
+  border: 1px solid #3a3a5e;
+  border-radius: 3px;
+  color: #ffe1a8;
+  font-family: inherit;
+  font-size: 12px;
+}

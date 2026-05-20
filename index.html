@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pac-Man</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="stage">
+    <header class="hud">
+      <span id="score">Score: 0</span>
+      <span class="title">PAC-MAN</span>
+      <span id="lives">Lives: 3</span>
+    </header>
+    <div class="canvas-wrap">
+      <!-- Canvas size matches the maze: 28 cols * 20px = 560 wide, 31 rows * 20px = 620 tall. -->
+      <canvas id="game" width="560" height="620"></canvas>
+      <div id="overlay" class="overlay">READY!
+Press SPACE to play</div>
+    </div>
+    <footer class="controls">
+      Move: <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd>
+      or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+      &middot; Start: <kbd>Space</kbd>
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
